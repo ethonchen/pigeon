@@ -66,6 +66,22 @@ function readerMarkup(msg, { embedded = false } = {}) {
   const body = hasHtml
     ? htmlFrame(msg.bodyHtml)
     : `<pre class="mail-text">${esc(msg.bodyText || t('reader.noBody'))}</pre>`;
+  const copyBtn = from.address
+    ? `<button type="button" class="copy-addr-btn" data-addr="${esc(from.address)}" title="${esc(t('reader.copyAddress'))}" aria-label="${esc(t('reader.copyAddress'))}">${icon('copy', 13)}</button>`
+    : '';
+  const addrSpan = from.address && from.name
+    ? `<span class="addr" title="${esc(from.address)}">&lt;${esc(from.address)}&gt;</span>`
+    : '';
+  const nameEl = `<strong title="${esc(fromName)}">${esc(fromName)}</strong>`;
+  // The button is grouped with the text it copies so it never lands on a row
+  // of its own: beside the address when there is a display name, beside the
+  // heading when the address *is* the heading. The row only wraps once name
+  // and address stop fitting together, and then the address truncates on its
+  // own row the way .reader-to does.
+  const head = from.name ? nameEl : '';
+  const tail = `${from.name ? addrSpan : nameEl}${copyBtn}`;
+  const fromBlock = `<span class="reader-from-line">${head}`
+    + `${tail ? `<span class="reader-from-addr">${tail}</span>` : ''}</span>`;
   const atts = Array.isArray(msg.attachments) ? msg.attachments : [];
   const attBlock = atts.length === 0 ? '' : `
     <div class="reader-attachments">
@@ -101,9 +117,7 @@ function readerMarkup(msg, { embedded = false } = {}) {
       <div class="reader-meta">
         <span class="avatar" style="--hue:${hue}">${esc(initial)}</span>
         <span class="reader-from">
-          <strong>${esc(fromName)}</strong>
-          ${from.address && from.name ? `<span class="addr">&lt;${esc(from.address)}&gt;</span>` : ''}
-          ${from.address ? `<button type="button" class="copy-addr-btn" data-addr="${esc(from.address)}" title="${esc(t('reader.copyAddress'))}" aria-label="${esc(t('reader.copyAddress'))}">${icon('copy', 13)}</button>` : ''}
+          ${fromBlock}
           <div class="reader-to" title="${esc(to || '—')}">${t('reader.to', { to: esc(to || '—') })}</div>
           ${cc ? `<div class="reader-to reader-cc" title="${esc(cc)}">${t('reader.cc', { cc: esc(cc) })}</div>` : ''}
         </span>

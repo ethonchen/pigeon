@@ -951,15 +951,49 @@ code {
   align-items: center;
   gap: 11px;
   margin-top: 14px;
+  /* The reply buttons keep their labels down to 900px and do not shrink, so
+     between roughly 900 and 1300px they would squeeze .reader-from to nothing
+     and overlap the address. Let the button group drop to its own row instead. */
+  flex-wrap: wrap;
 }
 .reader-from { flex: 1; min-width: 0; }
-.reader-from strong { font-size: 14px; }
-.reader-from .addr { color: var(--muted); font-size: 12px; }
+/* Name and address share a row while they fit; the address drops onto its own
+   row and truncates the way .reader-to does once they do not. Wrapping is
+   decided on the max-content width, so nothing is squeezed before it wraps. */
+.reader-from-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+.reader-from strong {
+  font-size: 14px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.reader-from-addr {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.reader-from .addr {
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 /* Sits inline after the address, so it stays out of the way until hovered. */
 .copy-addr-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 20px;
   height: 20px;
   margin-left: 4px;
@@ -988,6 +1022,7 @@ code {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  max-width: 100%;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
