@@ -229,7 +229,7 @@ const SANITIZE_DROP = new Set(['SCRIPT', 'STYLE', 'HEAD', 'TITLE', 'META', 'LINK
 
 // Layout tags survive so a forwarded newsletter keeps its pictures and grid;
 // everything else is unwrapped to its children.
-const SANITIZE_TAGS = new Set(['P', 'BR', 'DIV', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'A', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'CAPTION', 'COLGROUP', 'COL', 'SPAN', 'FONT', 'CENTER', 'HR', 'PRE', 'CODE', 'SMALL', 'SUP', 'SUB', 'DL', 'DT', 'DD', 'FIGURE', 'FIGCAPTION', 'ADDRESS']);
+const SANITIZE_TAGS = new Set(['P', 'BR', 'DIV', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'A', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'CAPTION', 'COLGROUP', 'COL', 'SPAN', 'FONT', 'CENTER', 'HR', 'PRE', 'CODE', 'SMALL', 'SUP', 'SUB', 'DL', 'DT', 'DD', 'FIGURE', 'FIGCAPTION', 'ADDRESS']);
 
 const SANITIZE_ATTRS = {
   A: new Set(['href', 'title']),
@@ -330,20 +330,70 @@ function bindComposeShortcuts(modal, { formId, sendId, saveDraftId }) {
 function composeEditorMarkup(id, placeholder) {
   const btn = (cmd, label, title, cls) =>
     `<button type="button" class="tb-btn" data-cmd="${cmd}" title="${esc(title)}" aria-label="${esc(title)}"><span class="${cls}">${esc(label)}</span></button>`;
+  const ibtn = (cmd, name, title, arg = '') =>
+    `<button type="button" class="tb-btn" data-cmd="${cmd}"${arg ? ` data-arg="${arg}"` : ''} title="${esc(title)}" aria-label="${esc(title)}">${icon(name, 15)}</button>`;
+  const block = (arg, name, title) => ibtn('formatBlock', name, title, arg);
+  const sep = '<span class="tb-sep" aria-hidden="true"></span>';
   return `
     <div class="compose-field">
       <div class="compose-toolbar" role="toolbar">
+        ${block('H1', 'heading1', t('compose.heading1'))}
+        ${block('H2', 'heading2', t('compose.heading2'))}
+        ${block('H3', 'heading3', t('compose.heading3'))}
+        ${sep}
         ${btn('bold', 'B', t('compose.bold'), 'tb-bold')}
         ${btn('italic', 'I', t('compose.italic'), 'tb-italic')}
         ${btn('underline', 'U', t('compose.underline'), 'tb-underline')}
+        ${ibtn('strikeThrough', 'strikethrough', t('compose.strikethrough'))}
+        ${sep}
         ${btn('insertUnorderedList', '•', t('compose.bulletList'), 'tb-list')}
         ${btn('insertOrderedList', '1.', t('compose.numberedList'), 'tb-list')}
-        ${btn('createLink', t('compose.link'), t('compose.link'), 'tb-text')}
-        ${btn('removeFormat', t('compose.clearFormat'), t('compose.clearFormat'), 'tb-text')}
+        ${ibtn('indent', 'indentIncrease', t('compose.indent'))}
+        ${ibtn('outdent', 'indentDecrease', t('compose.outdent'))}
+        ${sep}
+        ${ibtn('justifyLeft', 'alignLeft', t('compose.alignLeft'))}
+        ${ibtn('justifyCenter', 'alignCenter', t('compose.alignCenter'))}
+        ${ibtn('justifyRight', 'alignRight', t('compose.alignRight'))}
+        ${sep}
+        ${block('BLOCKQUOTE', 'quote', t('compose.quote'))}
+        ${block('PRE', 'code', t('compose.codeBlock'))}
+        ${ibtn('insertHorizontalRule', 'minus', t('compose.horizontalRule'))}
+        ${ibtn('superscript', 'superscript', t('compose.superscript'))}
+        ${ibtn('subscript', 'subscript', t('compose.subscript'))}
+        ${sep}
+        ${ibtn('createLink', 'link2', t('compose.link'))}
+        ${ibtn('removeFormat', 'eraser', t('compose.clearFormat'))}
         <button type="button" class="tb-btn tb-maximize" data-compose-maximize title="${esc(t('compose.maximize'))}" aria-label="${esc(t('compose.maximize'))}">${icon('maximize', 15)}</button>
       </div>
       <div class="compose-editor" id="${id}" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" data-placeholder="${esc(placeholder)}"></div>
     </div>`;
+}
+
+const COMPOSE_BLOCK_TAGS = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'BLOCKQUOTE', 'PRE', 'LI']);
+
+function composeSelectionNode(el) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return null;
+  let node = sel.getRangeAt(0).startContainer;
+  if (node && node.nodeType === Node.TEXT_NODE) node = node.parentNode;
+  return node && el.contains(node) ? node : null;
+}
+
+// formatBlock does not toggle: applying the same tag twice nests instead of
+// reverting, so the block under the caret decides whether a press sets or
+// clears the format.
+function composeBlockTag(el) {
+  for (let n = composeSelectionNode(el); n && n !== el; n = n.parentNode) {
+    if (COMPOSE_BLOCK_TAGS.has(n.tagName)) return n.tagName;
+  }
+  return '';
+}
+
+function composeInsideTag(el, tag) {
+  for (let n = composeSelectionNode(el); n && n !== el; n = n.parentNode) {
+    if (n.tagName === tag) return true;
+  }
+  return false;
 }
 
 function setupComposeEditor(el) {
@@ -386,7 +436,17 @@ function setupComposeEditor(el) {
       document.execCommand('createLink', false, url);
       return;
     }
-    document.execCommand(cmd, false, null);
+    if (cmd === 'formatBlock') {
+      const arg = btn.dataset.arg;
+      const current = composeBlockTag(el);
+      const nested = arg === 'BLOCKQUOTE' && composeInsideTag(el, 'BLOCKQUOTE');
+      if (nested) document.execCommand('outdent', false, null);
+      else document.execCommand('formatBlock', false, current === arg ? 'P' : arg);
+      return;
+    }
+    // undefined, not null: Chromium turns a null argument into an id attribute
+    // on the inserted <hr>.
+    document.execCommand(cmd, false, btn.dataset.arg || undefined);
   });
 }
 
