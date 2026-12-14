@@ -103,6 +103,7 @@ function readerMarkup(msg, { embedded = false } = {}) {
         <span class="reader-from">
           <strong>${esc(fromName)}</strong>
           ${from.address && from.name ? `<span class="addr">&lt;${esc(from.address)}&gt;</span>` : ''}
+          ${from.address ? `<button type="button" class="copy-addr-btn" data-addr="${esc(from.address)}" title="${esc(t('reader.copyAddress'))}" aria-label="${esc(t('reader.copyAddress'))}">${icon('copy', 13)}</button>` : ''}
           <div class="reader-to" title="${esc(to || '—')}">${t('reader.to', { to: esc(to || '—') })}</div>
           ${cc ? `<div class="reader-to reader-cc" title="${esc(cc)}">${t('reader.cc', { cc: esc(cc) })}</div>` : ''}
         </span>
@@ -157,6 +158,22 @@ function bindReaderEvents(root, msg, rerender) {
   });
   root.querySelectorAll('.att').forEach((el) => {
     el.addEventListener('click', () => downloadAttachment(el.dataset.att, el.dataset.name));
+  });
+  root.querySelectorAll('.copy-addr-btn').forEach((el) => {
+    el.addEventListener('click', async () => {
+      const ok = await copyToClipboard(el.dataset.addr);
+      if (!ok) {
+        toast(t('reader.copyFailed'), 'error');
+        return;
+      }
+      toast(t('reader.copied'), 'success');
+      el.classList.add('copied');
+      el.innerHTML = icon('check', 13);
+      setTimeout(() => {
+        el.classList.remove('copied');
+        el.innerHTML = icon('copy', 13);
+      }, 1200);
+    });
   });
 }
 

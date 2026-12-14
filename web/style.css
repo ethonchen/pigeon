@@ -32,6 +32,7 @@ html[data-theme="light"] {
   --sel-text: #3f3fce;
   --text-sel-bg: #4f46e5;
   --text-sel-fg: #ffffff;
+  --ok-icon: #047857;
   --unread-bg: #f4f6ff;
   --input-bg: #f3f4f7;
   --danger: #dc2626;
@@ -57,6 +58,7 @@ html[data-theme="dark"] {
   --sel-text: #b6b9ff;
   --text-sel-bg: #818cf8;
   --text-sel-fg: #0b0d12;
+  --ok-icon: #34d399;
   --unread-bg: rgba(99, 102, 241, 0.09);
   --input-bg: #1a1e2a;
   --danger: #f87171;
@@ -953,6 +955,25 @@ code {
 .reader-from { flex: 1; min-width: 0; }
 .reader-from strong { font-size: 14px; }
 .reader-from .addr { color: var(--muted); font-size: 12px; }
+/* Sits inline after the address, so it stays out of the way until hovered. */
+.copy-addr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0;
+  vertical-align: -4px;
+  border-radius: 6px;
+  color: var(--muted-2);
+  opacity: 0.55;
+  transition: background var(--dur), color var(--dur), opacity var(--dur);
+}
+.copy-addr-btn:hover { background: var(--hover); color: var(--text); opacity: 1; }
+/* --success is tuned as a toast background behind white text, so it only
+   reaches 3.29:1 as a thin glyph on the dark pane. */
+.copy-addr-btn.copied { color: var(--ok-icon); opacity: 1; }
 .reader-to {
   margin-top: 2px;
   font-size: 12px;
