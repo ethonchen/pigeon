@@ -25,9 +25,16 @@ function htmlFrame(html) {
   // so the pane colour shows through, then inverts it in CSS — the preview
   // background then matches the message list exactly.
   const bg = dark ? 'transparent' : '#fff';
+  // The frame is sandboxed without allow-same-origin, so the parent's
+  // ::selection rule cannot reach it — it has to be injected here. Dark mode
+  // inverts the whole frame in CSS, so this pair is chosen for how it lands
+  // *after* invert(0.9) hue-rotate(180deg): #4f46e5 becomes rgb(159,152,255),
+  // 7.24:1 on the pane, with white text at 6.97:1. In the light theme it is
+  // used as-is and clears 6.29:1 against white.
+  const sel = '::selection{background:#4f46e5;color:#fff}';
   const style = `html,body{margin:0;padding:0;background:${bg};color:#1a1d26;` +
     'font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}' +
-    'img{max-width:100%;height:auto}a{color:#4f46e5}body{padding:2px}';
+    `img{max-width:100%;height:auto}a{color:#4f46e5}body{padding:2px}${sel}`;
   const doc = '<!doctype html><html><head><meta charset="utf-8">' +
     `<meta http-equiv="Content-Security-Policy" content="${csp}">` +
     `<base target="_blank"><style>${style}</style></head><body>${html}</body></html>`;

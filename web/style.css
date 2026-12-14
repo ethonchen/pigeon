@@ -30,6 +30,8 @@ html[data-theme="light"] {
   --hover: rgba(17, 24, 39, 0.045);
   --sel-bg: #e7eaff;
   --sel-text: #3f3fce;
+  --text-sel-bg: #4f46e5;
+  --text-sel-fg: #ffffff;
   --unread-bg: #f4f6ff;
   --input-bg: #f3f4f7;
   --danger: #dc2626;
@@ -53,6 +55,8 @@ html[data-theme="dark"] {
   --hover: rgba(255, 255, 255, 0.055);
   --sel-bg: rgba(99, 102, 241, 0.22);
   --sel-text: #b6b9ff;
+  --text-sel-bg: #818cf8;
+  --text-sel-fg: #0b0d12;
   --unread-bg: rgba(99, 102, 241, 0.09);
   --input-bg: #1a1e2a;
   --danger: #f87171;
@@ -105,7 +109,10 @@ code {
   background: var(--accent-soft);
 }
 
-::selection { background: var(--accent-soft); }
+/* --accent-soft is 12% alpha, which lands at 1.13:1 against the dark pane —
+   selected text was effectively invisible. Text selection needs an opaque
+   pair that clears 4.5:1 both against the pane and against its own text. */
+::selection { background: var(--text-sel-bg); color: var(--text-sel-fg); }
 
 /* ---- scrollbars ---- */
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
