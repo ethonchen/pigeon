@@ -33,7 +33,7 @@ import (
 const (
 	initialFetchDays = 7   // first sync fetches mail received within this window
 	olderWalkDays    = 7   // backfill steps back day by day, this many days per call
-	maxIncremental   = 200 // upper bound of messages handled per incremental sync
+	maxIncremental   = 200 // UIDs per FETCH when catching up after a long absence
 	bodyFetchLimit   = 200 // batches up to this size also fetch bodies
 	maxTextBytes     = 256 << 10
 	maxHTMLBytes     = 1 << 20
@@ -352,7 +352,73 @@ func (s *Service) syncAccountLocked(accountID int64, mailboxPath string) (*SyncR
 	return res, nil
 }
 
+// fetchNew stores every message newer than lastUID. A long absence can leave
+// far more than one batch of new mail, so the UIDs are fetched oldest-first in
+// batches of maxIncremental until the gap is closed — never truncated, which
+// would strand the middle of the gap forever (MaxUID would already have moved
+// past it, so no later sync could ever search for those UIDs again).
 func (s *Service) fetchNew(c *imapclient.Client, acct *store.Account, mb *store.Mailbox, lastUID uint32) (int, error) {
+	uids, err := s.searchNew(c, lastUID)
+	if err != nil {
+		return 0, err
+	}
+	if len(uids) == 0 {
+		return 0, nil
+	}
+	if len(uids) > maxIncremental {
+		s.Log.Info("catching up on a large backlog",
+			"mailbox", mb.Path, "new", len(uids), "batches", (len(uids)+maxIncremental-1)/maxIncremental)
+	}
+
+	count := 0
+	for batch := range slices.Chunk(uids, maxIncremental) {
+		n, err := s.fetchBatch(c, acct, mb, batch)
+		if err != nil {
+			// Older batches are already committed, so the next sync resumes
+			// from the highest stored UID rather than replaying the backlog.
+			return count, err
+		}
+		count += n
+	}
+	return count, nil
+}
+
+// searchNew lists the UIDs a sync should fetch, in ascending order. With no
+// local cache it falls back to a date window; otherwise it takes everything
+// above lastUID. Per RFC 3501 an "n:*" range always includes the last message
+// even when n is beyond it, so the newest known UID can come back from a
+// search that should have matched nothing — those are filtered out here.
+func (s *Service) searchNew(c *imapclient.Client, lastUID uint32) ([]imap.UID, error) {
+	criteria := &imap.SearchCriteria{Since: time.Now().AddDate(0, 0, -initialFetchDays)}
+	if lastUID > 0 {
+		criteria = &imap.SearchCriteria{UID: []imap.UIDSet{{imap.UIDRange{Start: imap.UID(lastUID + 1), Stop: 0}}}}
+	}
+	found, err := imapReply(c, imapReplyTimeout, func() (*imap.SearchData, error) {
+		return c.UIDSearch(criteria, nil).Wait()
+	})
+	if err != nil {
+		return nil, fmt.Errorf("imap search: %w", err)
+	}
+	uids := found.AllUIDs()
+	slices.Sort(uids)
+	if lastUID == 0 {
+		return uids, nil
+	}
+	out := uids[:0]
+	for _, u := range uids {
+		if uint32(u) > lastUID {
+			out = append(out, u)
+		}
+	}
+	return out, nil
+}
+
+// fetchBatch fetches one batch of UIDs and stores it. Bodies come along only
+// while the batch is small; a backlog is stored envelope-only and its bodies
+// load when a message is opened.
+func (s *Service) fetchBatch(c *imapclient.Client, acct *store.Account, mb *store.Mailbox, uids []imap.UID) (int, error) {
+	var set imap.UIDSet
+	set.AddNum(uids...)
 	section := &imap.FetchItemBodySection{Peek: true}
 	opts := &imap.FetchOptions{
 		UID:          true,
@@ -361,66 +427,13 @@ func (s *Service) fetchNew(c *imapclient.Client, acct *store.Account, mb *store.
 		InternalDate: true,
 		RFC822Size:   true,
 	}
-
-	var (
-		bufs        []*imapclient.FetchMessageBuffer
-		includeBody bool
-		err         error
-	)
-	if lastUID == 0 {
-		found, searchErr := imapReply(c, imapReplyTimeout, func() (*imap.SearchData, error) {
-			return c.UIDSearch(&imap.SearchCriteria{Since: time.Now().AddDate(0, 0, -initialFetchDays)}, nil).Wait()
-		})
-		if searchErr != nil {
-			return 0, fmt.Errorf("imap search: %w", searchErr)
-		}
-		uids := found.AllUIDs()
-		if len(uids) == 0 {
-			return 0, nil
-		}
-		var set imap.UIDSet
-		set.AddNum(uids...)
-		includeBody = len(uids) <= bodyFetchLimit
-		if includeBody {
-			opts.BodySection = []*imap.FetchItemBodySection{section}
-		}
-		bufs, err = imapReply(c, imapReplyTimeout, func() ([]*imapclient.FetchMessageBuffer, error) {
-			return c.Fetch(set, opts).Collect()
-		})
-	} else {
-		criteria := &imap.SearchCriteria{UID: []imap.UIDSet{{imap.UIDRange{Start: imap.UID(lastUID + 1), Stop: 0}}}}
-		found, searchErr := imapReply(c, imapReplyTimeout, func() (*imap.SearchData, error) {
-			return c.UIDSearch(criteria, nil).Wait()
-		})
-		if searchErr != nil {
-			return 0, fmt.Errorf("imap search: %w", searchErr)
-		}
-		// Per RFC 3501 a "n:*" range always includes the last message even
-		// when n is beyond it, so servers may return the newest known UID.
-		var uids []imap.UID
-		for _, u := range found.AllUIDs() {
-			if uint32(u) > lastUID {
-				uids = append(uids, u)
-			}
-		}
-		if len(uids) == 0 {
-			return 0, nil
-		}
-		if len(uids) > maxIncremental {
-			s.Log.Warn("mailbox has more new messages than one sync batch",
-				"mailbox", mb.Path, "new", len(uids), "handled", maxIncremental)
-			uids = uids[len(uids)-maxIncremental:]
-		}
-		var set imap.UIDSet
-		set.AddNum(uids...)
-		includeBody = len(uids) <= bodyFetchLimit
-		if includeBody {
-			opts.BodySection = []*imap.FetchItemBodySection{section}
-		}
-		bufs, err = imapReply(c, imapReplyTimeout, func() ([]*imapclient.FetchMessageBuffer, error) {
-			return c.Fetch(set, opts).Collect()
-		})
+	includeBody := len(uids) <= bodyFetchLimit
+	if includeBody {
+		opts.BodySection = []*imap.FetchItemBodySection{section}
 	}
+	bufs, err := imapReply(c, imapReplyTimeout, func() ([]*imapclient.FetchMessageBuffer, error) {
+		return c.Fetch(set, opts).Collect()
+	})
 	if err != nil {
 		return 0, fmt.Errorf("imap fetch: %w", err)
 	}
