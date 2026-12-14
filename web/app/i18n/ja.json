@@ -161,6 +161,8 @@
   "compose.bulletList": "箇条書きリスト",
   "compose.numberedList": "番号付きリスト",
   "compose.link": "リンクを挿入",
+  "compose.maximize": "テキスト編集エリアを拡大する",
+  "compose.restore": "テキスト編集領域を縮小する",
   "compose.clearFormat": "書式をクリアする",
   "compose.linkPrompt": "Link URL",
   "compose.attach": "ファイルを添付する",

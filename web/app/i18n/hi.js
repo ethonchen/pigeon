@@ -176,6 +176,8 @@ I18N['hi'] = {
   'compose.bulletList': 'बुलेटेड सूची',
   'compose.numberedList': 'क्रमांकित सूची',
   'compose.link': 'लिंक डालें',
+  'compose.maximize': 'पाठ संपादन क्षेत्र को बड़ा करें',
+  'compose.restore': 'पाठ संपादन क्षेत्र को छोटा करें',
   'compose.clearFormat': 'स्पष्ट स्वरूपण',
   'compose.linkPrompt': 'Link URL',
   'compose.attach': 'एक फ़ाइल संलग्न करें',

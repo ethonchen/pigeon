@@ -57,7 +57,7 @@ function openNewCompose({ draft = null, forward = null, files = [], inlineForwar
             <label><span>${esc(t('compose.subject'))}</span>
               <input id="compose-subject" type="text" placeholder="${esc(t('newMail.subjectPlaceholder'))}">
             </label>
-            <div class="field-group">
+            <div class="field-group compose-body-group">
               <label for="compose-text">${esc(t('compose.body'))}</label>
               ${composeEditorMarkup('compose-text', t('newMail.bodyPlaceholder'))}
             </div>

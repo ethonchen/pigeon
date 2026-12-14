@@ -340,6 +340,7 @@ function composeEditorMarkup(id, placeholder) {
         ${btn('insertOrderedList', '1.', t('compose.numberedList'), 'tb-list')}
         ${btn('createLink', t('compose.link'), t('compose.link'), 'tb-text')}
         ${btn('removeFormat', t('compose.clearFormat'), t('compose.clearFormat'), 'tb-text')}
+        <button type="button" class="tb-btn tb-maximize" data-compose-maximize title="${esc(t('compose.maximize'))}" aria-label="${esc(t('compose.maximize'))}">${icon('maximize', 15)}</button>
       </div>
       <div class="compose-editor" id="${id}" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" data-placeholder="${esc(placeholder)}"></div>
     </div>`;
@@ -363,6 +364,17 @@ function setupComposeEditor(el) {
   // Keep the editor selection alive while a toolbar button is pressed.
   bar.addEventListener('mousedown', (ev) => ev.preventDefault());
   bar.addEventListener('click', (ev) => {
+    const maxBtn = ev.target.closest('[data-compose-maximize]');
+    if (maxBtn) {
+      const modal = el.closest('.modal');
+      if (!modal) return;
+      const on = modal.classList.toggle('maximized');
+      maxBtn.innerHTML = icon(on ? 'minimize' : 'maximize', 15);
+      const label = t(on ? 'compose.restore' : 'compose.maximize');
+      maxBtn.title = label;
+      maxBtn.setAttribute('aria-label', label);
+      return;
+    }
     const btn = ev.target.closest('[data-cmd]');
     if (!btn) return;
     const cmd = btn.dataset.cmd;
@@ -452,7 +464,7 @@ function openReplyCompose(msg, { all = false } = {}) {
             <label><span>${esc(t('compose.subject'))}</span>
               <input id="reply-subject" type="text" value="${esc(subject)}">
             </label>
-            <div class="field-group">
+            <div class="field-group compose-body-group">
               <label for="reply-text">${esc(t('compose.body'))}</label>
               ${composeEditorMarkup('reply-text', t('newMail.bodyPlaceholder'))}
             </div>

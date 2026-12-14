@@ -176,6 +176,8 @@ I18N['fr'] = {
   'compose.bulletList': 'Liste à puces',
   'compose.numberedList': 'Liste numérotée',
   'compose.link': 'Insérer un lien',
+  'compose.maximize': 'Agrandir la zone d\'édition de texte',
+  'compose.restore': 'Réduire la zone d\'édition de texte',
   'compose.clearFormat': 'Formatage clair',
   'compose.linkPrompt': 'Link URL',
   'compose.attach': 'Joindre un fichier',

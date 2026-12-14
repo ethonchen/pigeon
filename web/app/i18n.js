@@ -181,6 +181,8 @@ const I18N = {
     'compose.bulletList': 'Bulleted list',
     'compose.numberedList': 'Numbered list',
     'compose.link': 'Insert link',
+    'compose.maximize': 'Expand the editor',
+    'compose.restore': 'Restore the editor',
     'compose.clearFormat': 'Clear formatting',
     'compose.linkPrompt': 'Link URL',
     'compose.attach': 'Attach',

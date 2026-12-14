@@ -161,6 +161,8 @@
   "compose.bulletList": "无序列表",
   "compose.numberedList": "有序列表",
   "compose.link": "插入链接",
+  "compose.maximize": "扩大正文编辑框",
+  "compose.restore": "还原正文编辑框大小",
   "compose.clearFormat": "清除格式",
   "compose.linkPrompt": "链接地址",
   "compose.attach": "添加附件",

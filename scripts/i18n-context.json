@@ -87,6 +87,8 @@
     "settings.syncOff": "Off",
     "settings.serverSyncOff": "Off",
     "compose.body": "Message text",
+    "compose.maximize": "Enlarge the text editing area",
+    "compose.restore": "Shrink the text editing area",
     "compose.attach": "Attach a file",
     "compose.cc": "Cc",
     "newMail.bcc": "Bcc",

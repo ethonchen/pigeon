@@ -173,6 +173,8 @@
   "compose.bulletList": "Liste mit Aufzählungszeichen",
   "compose.numberedList": "Nummerierte Liste",
   "compose.link": "Link einfügen",
+  "compose.maximize": "Vergrößern Sie den Textbearbeitungsbereich",
+  "compose.restore": "Verkleinern Sie den Textbearbeitungsbereich",
   "compose.clearFormat": "Klare Formatierung",
   "compose.linkPrompt": "Link URL",
   "compose.attach": "Hängen Sie eine Datei an",

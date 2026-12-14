@@ -176,6 +176,8 @@ I18N['ru'] = {
   'compose.bulletList': 'Маркированный список',
   'compose.numberedList': 'Нумерованный список',
   'compose.link': 'Вставить ссылку',
+  'compose.maximize': 'Увеличить область редактирования текста',
+  'compose.restore': 'Уменьшите область редактирования текста',
   'compose.clearFormat': 'Очистить форматирование',
   'compose.linkPrompt': 'Link URL',
   'compose.attach': 'Прикрепить файл',

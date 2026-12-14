@@ -176,6 +176,8 @@ I18N['tr'] = {
   'compose.bulletList': 'Madde işaretli liste',
   'compose.numberedList': 'Numaralı liste',
   'compose.link': 'Bağlantı ekle',
+  'compose.maximize': 'Metin düzenleme alanını genişletin',
+  'compose.restore': 'Metin düzenleme alanını daraltın',
   'compose.clearFormat': 'Biçimlendirmeyi temizle',
   'compose.linkPrompt': 'Link URL',
   'compose.attach': 'Dosya ekle',

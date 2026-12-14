@@ -164,6 +164,8 @@ I18N['id'] = {
   'compose.bulletList': 'Daftar berpoin',
   'compose.numberedList': 'Daftar bernomor',
   'compose.link': 'Sisipkan tautan',
+  'compose.maximize': 'Memperbesar area pengeditan teks',
+  'compose.restore': 'Kecilkan area pengeditan teks',
   'compose.clearFormat': 'Hapus pemformatan',
   'compose.linkPrompt': 'Link URL',
   'compose.attach': 'Lampirkan file',

@@ -164,6 +164,8 @@ I18N['ko'] = {
   'compose.bulletList': '글머리 기호 목록',
   'compose.numberedList': '번호가 매겨진 목록',
   'compose.link': '링크 삽입',
+  'compose.maximize': '텍스트 편집 영역 확대',
+  'compose.restore': '텍스트 편집 영역 축소',
   'compose.clearFormat': '서식 지우기',
   'compose.linkPrompt': 'Link URL',
   'compose.attach': '파일 첨부',
