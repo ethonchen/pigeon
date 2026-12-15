@@ -238,10 +238,19 @@ function bindStatic() {
 
   document.addEventListener('keydown', (ev) => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    if (ev.key !== '/' && ev.key !== 'w' && ev.key !== 'W') return;
+    if (ev.key !== '/' && ev.key !== 'w' && ev.key !== 'W' && ev.key !== 'v' && ev.key !== 'V') return;
     if (!$('modal-root').hidden || !$('settings-overlay').hidden || !$('setup-overlay').hidden || !$('auth-overlay').hidden || $('app').hidden) return;
     const el = document.activeElement;
     if (el && (el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return;
+    if (ev.key === 'v' || ev.key === 'V') {
+      const card = el && el.closest ? el.closest('#reader-view .thread-msg') : null;
+      const btn = (card && card.querySelector('.btn-reader-wide'))
+        || [...document.querySelectorAll('#reader-view .btn-reader-wide')].pop();
+      if (!btn) return;
+      ev.preventDefault();
+      btn.click();
+      return;
+    }
     ev.preventDefault();
     if (ev.key === '/') $('search-input').focus();
     else openNewCompose();

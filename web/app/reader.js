@@ -106,7 +106,7 @@ function readerMarkup(msg, { embedded = false } = {}) {
         ${embedded ? '' : `<button class="icon-btn only-mobile" id="btn-reader-back" title="${esc(t('reader.backToList'))}" aria-label="${esc(t('reader.backToList'))}">${icon('back', 18)}</button>`}
         <h2 class="reader-subject">${esc(msg.subject || t('msg.noSubject'))}</h2>
         <div class="reader-actions">
-          <button class="icon-btn btn-reader-wide" title="${esc(t('reader.widePreview'))}" aria-label="${esc(t('reader.widePreview'))}">${icon('maximize', 17)}</button>
+          <button class="icon-btn btn-reader-wide" title="${esc(t('reader.widePreview'))} (v)" aria-label="${esc(t('reader.widePreview'))}">${icon('maximize', 17)}</button>
           ${canArchive ? `<button class="icon-btn btn-reader-archive" title="${esc(t('reader.archive'))}" aria-label="${esc(t('reader.archive'))}">${icon('archive', 17)}</button>` : ''}
           ${restoreBox ? `<button class="icon-btn btn-reader-restore" title="${esc(t('reader.restore'))}" aria-label="${esc(t('reader.restore'))}">${icon('undo', 17)}</button>` : ''}
           ${moveTargets.length ? `<details class="move-menu">

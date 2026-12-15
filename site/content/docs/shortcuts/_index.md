@@ -21,6 +21,7 @@ and focus is not inside a text field.
 | --- | --- |
 | `w` | Open the compose window |
 | `/` | Jump to the search box |
+| `v` | Open the current message in the wide preview |
 | `Esc` | Close the topmost layer — a dialog, the move-to dropdown, select mode, or search |
 
 Layers close in a fixed order: dialogs and the compose window first, then
