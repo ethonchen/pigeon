@@ -155,6 +155,8 @@
   "reader.copyAddress": "複製地址",
   "reader.copied": "已複製",
   "reader.copyFailed": "複製失敗",
+  "reader.widePreview": "寬屏預覽",
+  "reader.closePreview": "關閉預覽",
   "compose.noRecipient": "請填寫收件人郵箱地址",
   "compose.quoteMarker": "在 {date}，{from} 寫道：",
   "compose.quoteTruncated": "……（已截斷）",

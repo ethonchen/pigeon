@@ -41,6 +41,15 @@ function htmlFrame(html) {
   return `<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" title="${esc(t('reader.frameTitle'))}" srcdoc="${esc(doc)}"></iframe>`;
 }
 
+function readerBanners(msg) {
+  const banners = [];
+  if (msg.bodyError) banners.push(`<div class="reader-banner error">${t('reader.bodyError', { error: esc(msg.bodyError) })}</div>`);
+  if (msg.bodyHtml && !state.allowImages && !state.autoLoadImages) {
+    banners.push(`<div class="reader-banner">${icon('shield', 15)} ${t('reader.imagesBlocked')}<button class="link-btn btn-show-images">${t('reader.showImages')}</button></div>`);
+  }
+  return banners;
+}
+
 function readerMarkup(msg, { embedded = false } = {}) {
   const from = (msg.from && msg.from[0]) || {};
   const fromName = from.name || from.address || t('msg.noSender');
@@ -57,12 +66,7 @@ function readerMarkup(msg, { embedded = false } = {}) {
   const initial = initialOf(fromName);
   const delTitle = messageInTrash(msg) ? t('msg.deletePermanent') : t('msg.delete');
   const hasHtml = !!msg.bodyHtml;
-  const imagesBlocked = hasHtml && !state.allowImages && !state.autoLoadImages;
-  const banners = [];
-  if (msg.bodyError) banners.push(`<div class="reader-banner error">${t('reader.bodyError', { error: esc(msg.bodyError) })}</div>`);
-  if (imagesBlocked) {
-    banners.push(`<div class="reader-banner">${icon('shield', 15)} ${t('reader.imagesBlocked')}<button class="link-btn btn-show-images">${t('reader.showImages')}</button></div>`);
-  }
+  const banners = readerBanners(msg);
   const body = hasHtml
     ? htmlFrame(msg.bodyHtml)
     : `<pre class="mail-text">${esc(msg.bodyText || t('reader.noBody'))}</pre>`;
@@ -102,6 +106,7 @@ function readerMarkup(msg, { embedded = false } = {}) {
         ${embedded ? '' : `<button class="icon-btn only-mobile" id="btn-reader-back" title="${esc(t('reader.backToList'))}" aria-label="${esc(t('reader.backToList'))}">${icon('back', 18)}</button>`}
         <h2 class="reader-subject">${esc(msg.subject || t('msg.noSubject'))}</h2>
         <div class="reader-actions">
+          <button class="icon-btn btn-reader-wide" title="${esc(t('reader.widePreview'))}" aria-label="${esc(t('reader.widePreview'))}">${icon('maximize', 17)}</button>
           ${canArchive ? `<button class="icon-btn btn-reader-archive" title="${esc(t('reader.archive'))}" aria-label="${esc(t('reader.archive'))}">${icon('archive', 17)}</button>` : ''}
           ${restoreBox ? `<button class="icon-btn btn-reader-restore" title="${esc(t('reader.restore'))}" aria-label="${esc(t('reader.restore'))}">${icon('undo', 17)}</button>` : ''}
           ${moveTargets.length ? `<details class="move-menu">
@@ -145,6 +150,7 @@ function readerMarkup(msg, { embedded = false } = {}) {
 function bindReaderEvents(root, msg, rerender) {
   rerender = rerender || (() => renderReader(msg));
   root.querySelector('#btn-reader-back')?.addEventListener('click', () => document.body.classList.remove('reading'));
+  root.querySelector('.btn-reader-wide')?.addEventListener('click', () => openWidePreview(msg, rerender));
   root.querySelector('.btn-reader-delete')?.addEventListener('click', () => requestDelete(msg.id));
   root.querySelector('.btn-reader-star')?.addEventListener('click', () => toggleStar(msg.id));
   root.querySelector('.btn-reply')?.addEventListener('click', () => openReplyCompose(msg));
@@ -191,6 +197,53 @@ function bindReaderEvents(root, msg, rerender) {
   });
 }
 
+
+// The reader pane is one column of the three-column grid, which squeezes wide
+// newsletters and tables. The preview re-renders the same sandboxed body in a
+// near-viewport modal instead of widening the pane.
+function openWidePreview(msg, rerender) {
+  const root = $('modal-root');
+  const banners = readerBanners(msg);
+  const body = msg.bodyHtml
+    ? htmlFrame(msg.bodyHtml)
+    : `<pre class="mail-text">${esc(msg.bodyText || t('reader.noBody'))}</pre>`;
+  root.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+        <div class="modal-head">
+          <h2 id="preview-title">${esc(msg.subject || t('msg.noSubject'))}</h2>
+          <button type="button" class="icon-btn" id="preview-close" title="${esc(t('reader.closePreview'))}" aria-label="${esc(t('reader.closePreview'))}">${icon('x', 16)}</button>
+        </div>
+        ${banners.join('')}
+        <div class="modal-body reader-body">${body}</div>
+      </div>
+    </div>`;
+  root.hidden = false;
+  const overlay = root.querySelector('.modal-overlay');
+  overlay.addEventListener('click', (ev) => {
+    if (ev.target === overlay) closeModal();
+  });
+  $('preview-close').addEventListener('click', closeModal);
+  overlay.querySelector('.btn-show-images')?.addEventListener('click', () => {
+    state.allowImages = true;
+    rerender();
+    openWidePreview(msg, rerender);
+  });
+  $('preview-close').focus();
+}
+
+// Clicking inside the sandboxed frame gives keyboard focus to the message
+// document, where the page's Esc handler cannot see keydown. Pull focus back to
+// the close button so Esc still closes the preview after the user clicks into
+// the message.
+window.addEventListener('blur', () => {
+  const root = $('modal-root');
+  if (root.hidden) return;
+  const ae = document.activeElement;
+  if (ae && ae.tagName === 'IFRAME' && ae.closest('.preview-modal')) {
+    setTimeout(() => $('preview-close')?.focus(), 0);
+  }
+});
 
 // Attachments are fetched only when clicked — message detail carries metadata
 // alone, so large files never slow down opening mail.

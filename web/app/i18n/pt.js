@@ -170,6 +170,8 @@ I18N['pt'] = {
   'reader.copyAddress': 'Copiar endereço',
   'reader.copied': 'Copiado',
   'reader.copyFailed': 'Falha na cópia',
+  'reader.widePreview': 'Abra o e-mail em uma janela de visualização mais ampla',
+  'reader.closePreview': 'Feche a janela de visualização',
   'compose.noRecipient': 'Insira um endereço de e-mail do destinatário',
   'compose.quoteMarker': 'Em {date}, {from} escreveu:',
   'compose.quoteTruncated': '… (truncado)',

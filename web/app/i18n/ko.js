@@ -158,6 +158,8 @@ I18N['ko'] = {
   'reader.copyAddress': '주소 복사',
   'reader.copied': '복사됨',
   'reader.copyFailed': '복사 실패',
+  'reader.widePreview': '더 넓은 미리보기 창에서 이메일 열기',
+  'reader.closePreview': '미리보기 창 닫기',
   'compose.noRecipient': '수신자 이메일 주소를 입력하세요.',
   'compose.quoteMarker': '{date}에 {from}이(가) 썼습니다:',
   'compose.quoteTruncated': '… (잘림)',

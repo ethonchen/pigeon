@@ -175,6 +175,8 @@ const I18N = {
     'reader.copyAddress': 'Copy address',
     'reader.copied': 'Copied',
     'reader.copyFailed': 'Copy failed',
+    'reader.widePreview': 'Wide preview',
+    'reader.closePreview': 'Close preview',
     'compose.noRecipient': 'Enter a recipient email address',
     'compose.quoteMarker': 'On {date}, {from} wrote:',
     'compose.quoteTruncated': '… (truncated)',

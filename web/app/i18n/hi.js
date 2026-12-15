@@ -170,6 +170,8 @@ I18N['hi'] = {
   'reader.copyAddress': 'पता कॉपी करें',
   'reader.copied': 'नकल की गई',
   'reader.copyFailed': 'प्रतिलिपि विफल',
+  'reader.widePreview': 'ईमेल को विस्तृत पूर्वावलोकन विंडो में खोलें',
+  'reader.closePreview': 'पूर्वावलोकन विंडो बंद करें',
   'compose.noRecipient': 'प्राप्तकर्ता ईमेल पता दर्ज करें',
   'compose.quoteMarker': '{date} पर, {from} ने लिखा:',
   'compose.quoteTruncated': '... (काट दिया गया)',

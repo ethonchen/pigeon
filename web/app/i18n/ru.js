@@ -170,6 +170,8 @@ I18N['ru'] = {
   'reader.copyAddress': 'Копировать адрес',
   'reader.copied': 'Скопировано',
   'reader.copyFailed': 'Не удалось скопировать',
+  'reader.widePreview': 'Откройте электронное письмо в более широком окне предварительного просмотра.',
+  'reader.closePreview': 'Закройте окно предварительного просмотра',
   'compose.noRecipient': 'Введите адрес электронной почты получателя',
   'compose.quoteMarker': '{date} {from} написал:',
   'compose.quoteTruncated': '… (усечено)',

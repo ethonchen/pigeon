@@ -158,6 +158,8 @@ I18N['id'] = {
   'reader.copyAddress': 'Salin alamat',
   'reader.copied': 'Disalin',
   'reader.copyFailed': 'Penyalinan gagal',
+  'reader.widePreview': 'Buka email di jendela pratinjau yang lebih luas',
+  'reader.closePreview': 'Tutup jendela pratinjau',
   'compose.noRecipient': 'Masukkan alamat email penerima',
   'compose.quoteMarker': 'Pada {date}, {from} menulis:',
   'compose.quoteTruncated': '… (dipotong)',

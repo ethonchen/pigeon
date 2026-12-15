@@ -158,6 +158,8 @@ I18N['ja'] = {
   'reader.copyAddress': 'アドレスをコピーする',
   'reader.copied': 'コピーされました',
   'reader.copyFailed': 'コピーに失敗しました',
+  'reader.widePreview': '広いプレビュー ウィンドウでメールを開きます',
+  'reader.closePreview': 'プレビューウィンドウを閉じます',
   'compose.noRecipient': '受信者のメールアドレスを入力してください',
   'compose.quoteMarker': '{date} に、{from} は次のように書きました。',
   'compose.quoteTruncated': '… (切り捨てられました)',

@@ -170,6 +170,8 @@ I18N['tr'] = {
   'reader.copyAddress': 'Adresi kopyala',
   'reader.copied': 'Kopyalandı',
   'reader.copyFailed': 'Kopyalama başarısız oldu',
+  'reader.widePreview': 'E-postayı daha geniş bir önizleme penceresinde açın',
+  'reader.closePreview': 'Önizleme penceresini kapat',
   'compose.noRecipient': 'Bir alıcı e-posta adresi girin',
   'compose.quoteMarker': '{date} tarihinde {from} şunu yazdı:',
   'compose.quoteTruncated': '… (kesilmiş)',

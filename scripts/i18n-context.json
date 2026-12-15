@@ -109,6 +109,8 @@
     "newMail.showBcc": "Bcc",
     "reader.to": "To:",
     "reader.cc": "Cc:",
+    "reader.widePreview": "Open the email in a wider preview window",
+    "reader.closePreview": "Close the preview window",
     "settings.tabNetwork": "Network settings",
     "settings.proxyType": "Proxy protocol used to reach the internet",
     "settings.proxyServer": "Proxy server address",
