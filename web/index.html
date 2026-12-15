@@ -132,10 +132,21 @@
       <p data-i18n="setup.intro">Pigeon automatically adapts to the email account you enter.</p>
     </div>
     <form id="setup-form" class="form" novalidate>
+      <select id="setup-provider" aria-label="Provider">
+        <option value="imap">IMAP / SMTP</option>
+        <option value="cloudflare">Cloudflare Temp Email</option>
+        <option value="google">Gmail · Sign in with Google</option>
+      </select>
       <label><span data-i18n="setup.email">Email address</span>
         <input id="setup-email" type="email" placeholder="you@example.com" autocomplete="username" spellcheck="false" required>
       </label>
-      <label><span data-i18n="setup.password">Password / app password</span>
+      <div id="worker-fields" class="form" hidden>
+        <label>Worker URL<input id="worker-url" type="url" placeholder="https://mail.example.com" autocomplete="off"></label>
+        <label>Address JWT<input id="worker-token" type="password" autocomplete="off"></label>
+        <label>X-Custom-Auth<input id="worker-site" type="password" placeholder="Optional · 可选站点密码" autocomplete="off"></label>
+      </div>
+      <p class="hint" id="google-info" hidden>在 Google 页面授权收信，无需应用密码。Sign in on Google to receive mail.</p>
+      <label id="imap-login"><span data-i18n="setup.password">Password / app password</span>
         <div class="password-wrap">
           <input id="setup-password" type="password" placeholder="Mailbox password or app password" autocomplete="current-password" required data-i18n-ph="setup.passwordPh">
           <button type="button" class="eye-btn" id="btn-toggle-password" title="Show password" aria-label="Show password" aria-pressed="false"></button>

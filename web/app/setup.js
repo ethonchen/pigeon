@@ -87,6 +87,7 @@ function renderPwToggle() {
 function hideSetup() {
   $('setup-overlay').hidden = true;
   $('setup-form').reset();
+  renderProvider();
   $('setup-detect').hidden = true;
   $('setup-webmail').hidden = true;
   $('setup-advanced').open = false;
@@ -284,6 +285,63 @@ async function afterLogin(accountId) {
   else toast(t('toast.accountAdded'), 'success');
 }
 
+function renderProvider() {
+  const mode = $('setup-provider').value;
+  $('worker-fields').hidden = mode !== 'cloudflare';
+  $('google-info').hidden = mode !== 'google';
+  $('imap-login').hidden = $('setup-advanced').hidden = mode !== 'imap';
+  $('setup-webmail').hidden = $('setup-detect').hidden = true;
+  clearSetupError();
+}
+
+async function providerLogin(mode, email, callback) {
+  setupBusy(true, t('setup.busyConnect'));
+  let account;
+  try {
+    if (mode === 'google') {
+      const result = await api('/api/google', { method: 'POST', body: { email, ...callback } });
+      if (!callback) {
+        sessionStorage.setItem('google-email', email);
+        location.assign(result.url);
+        return;
+      }
+      account = result;
+    } else {
+      const token = trimInput($('worker-token').value);
+      if (!token) throw new Error('Address JWT required');
+      account = await api('/api/accounts', { method: 'POST', body: {
+        email, imapHost: trimInput($('worker-url').value), imapSecurity: 'cloudflare',
+        password: token + '\n' + $('worker-site').value,
+      } });
+    }
+    setupBusy(true, t('setup.busySync'));
+    await api(`/api/accounts/${account.id}/sync`, { method: 'POST', body: {} });
+  } catch (err) {
+    if (account) {
+      try { await api(`/api/accounts/${account.id}`, { method: 'DELETE' }); } catch { /* keep original error */ }
+    }
+    return setupError(err.message);
+  } finally {
+    setupBusy(false);
+  }
+  await afterLogin(account.id);
+}
+
+async function finishGoogleLogin() {
+  const params = new URLSearchParams(location.search);
+  const email = sessionStorage.getItem('google-email');
+  if (!email || !params.has('state')) return;
+  sessionStorage.removeItem('google-email');
+  history.replaceState(null, '', '/');
+  showSetup({ first: !state.accounts.length });
+  $('setup-provider').value = 'google';
+  $('setup-email').value = email;
+  renderProvider();
+  const code = params.get('code');
+  if (!code) return setupError(params.get('error') || 'Google authorization cancelled');
+  await providerLogin('google', email, { code, state: params.get('state') });
+}
+
 async function submitSetup(ev) {
   ev.preventDefault();
   clearSetupError();
@@ -292,6 +350,8 @@ async function submitSetup(ev) {
   $('setup-email').value = email;
   $('setup-password').value = password;
   if (!email || !email.includes('@')) return setupError(t('setup.emailRequired'));
+  const mode = $('setup-provider').value;
+  if (mode !== 'imap') return providerLogin(mode, email);
   if (!password) return setupError(t('setup.passwordRequired'));
 
   let imapHost = trimInput($('setup-imap-host').value);

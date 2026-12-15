@@ -433,7 +433,12 @@ function bindStatic() {
   }, true);
 
   let detectTimer = null;
+  $('setup-provider').addEventListener('change', () => {
+    clearTimeout(detectTimer);
+    renderProvider();
+  });
   $('setup-email').addEventListener('input', () => {
+    if ($('setup-provider').value !== 'imap') return;
     clearTimeout(detectTimer);
     const value = trimInput($('setup-email').value);
     if (!value.includes('@')) return;
@@ -443,6 +448,7 @@ function bindStatic() {
     }, 500);
   });
   $('setup-email').addEventListener('blur', () => {
+    if ($('setup-provider').value !== 'imap') return;
     const value = trimInput($('setup-email').value);
     if (!value.includes('@')) return;
     maybeOpenWebmail(value);

@@ -1,0 +1,36 @@
+name: Linux release
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/linux-0.1.1]
+permissions:
+  contents: read
+jobs:
+  linux:
+    if: github.repository == 'ethonchen/pigeon'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: |
+          go vet ./...
+          go test ./...
+          for f in web/app/*.js; do node --check "$f"; done
+          mkdir dist
+          for arch in amd64 arm64; do
+            GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -buildvcs=false -trimpath \
+              -ldflags "-s -w -X github.com/mars-base/pigeon/internal/version.Version=0.1.1" \
+              -o "dist/pigeon-v0.1.1-linux-$arch" ./cmd/pigeon
+          done
+          (cd dist && sha256sum pigeon-* > SHA256SUMS)
+      - name: Publish Linux binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.1 dist/* --target "$GITHUB_SHA" --title 'Pigeon v0.1.1 · Linux' --notes-file PROVIDERS.md

@@ -79,6 +79,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/settings", s.auth(s.handleGetSettings))
 	mux.HandleFunc("PUT /api/settings", s.auth(s.handleUpdateSettings))
 
+	mux.HandleFunc("POST /api/google", s.auth(s.handleGoogle))
 	mux.HandleFunc("GET /api/accounts", s.auth(s.handleListAccounts))
 	mux.HandleFunc("POST /api/accounts", s.auth(s.handleCreateAccount))
 	mux.HandleFunc("PUT /api/accounts/{id}", s.auth(s.handleUpdateAccount))
@@ -608,6 +609,15 @@ func validateAccount(a *store.Account) error {
 	if _, err := mail.ParseAddress(a.Email); err != nil {
 		return fmt.Errorf("invalid email address %q", a.Email)
 	}
+	if a.IMAPSecurity == mailer.Cloudflare {
+		return mailer.ValidateWorker(a.IMAPHost)
+	}
+	if a.IMAPSecurity == mailer.Google {
+		if a.IMAPHost != "imap.gmail.com" || a.IMAPPort != 993 || a.Username != a.Email {
+			return errors.New("invalid Gmail settings")
+		}
+		return nil
+	}
 	if a.IMAPHost == "" || a.SMTPHost == "" {
 		return errors.New("imapHost and smtpHost are required")
 	}
@@ -636,6 +646,10 @@ func (s *Server) handleListAccounts(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleCreateAccount(w http.ResponseWriter, r *http.Request) {
 	var req accountRequest
 	if !readJSON(w, r, &req) {
+		return
+	}
+	if req.IMAPSecurity == mailer.Google {
+		writeError(w, 400, "use Google sign-in")
 		return
 	}
 	normalizeAccount(&req.Account)
@@ -668,6 +682,15 @@ func (s *Server) handleUpdateAccount(w http.ResponseWriter, r *http.Request) {
 	normalizeAccount(&req.Account)
 	if err := validateAccount(&req.Account); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	old, err := s.Store.GetAccount(id)
+	if err != nil {
+		writeError(w, 404, "account not found")
+		return
+	}
+	if old.IMAPSecurity == mailer.Google || req.IMAPSecurity == mailer.Google || ((old.IMAPSecurity == mailer.Cloudflare || req.IMAPSecurity == mailer.Cloudflare) && (req.IMAPSecurity != old.IMAPSecurity || old.IMAPHost != req.IMAPHost || old.Email != req.Email)) {
+		writeError(w, 400, "cannot change provider or credential destination")
 		return
 	}
 	var password *string

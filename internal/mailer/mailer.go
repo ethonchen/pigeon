@@ -164,9 +164,21 @@ func imapReplyErr(c *imapclient.Client, timeout time.Duration, fn func() error) 
 }
 
 func (s *Service) connect(acct *store.Account) (*imapclient.Client, error) {
+	if acct.IMAPSecurity == Cloudflare {
+		return nil, errors.New("Cloudflare Temp Email is receive-only")
+	}
 	password, err := s.Store.AccountPassword(acct.ID)
 	if err != nil {
 		return nil, err
+	}
+	if acct.IMAPSecurity == Google {
+		if acct.IMAPHost != "imap.gmail.com" || acct.IMAPPort != 993 {
+			return nil, errors.New("invalid Gmail endpoint")
+		}
+		password, err = s.googleToken(password)
+		if err != nil {
+			return nil, err
+		}
 	}
 	addr := net.JoinHostPort(acct.IMAPHost, strconv.Itoa(acct.IMAPPort))
 	opts := &imapclient.Options{
@@ -200,6 +212,9 @@ func (s *Service) connect(acct *store.Account) (*imapclient.Client, error) {
 		return nil, fmt.Errorf("imap greeting %s: %w", addr, err)
 	}
 	if err := imapReplyErr(c, imapReplyTimeout, func() error {
+		if acct.IMAPSecurity == Google {
+			return c.Authenticate(xoauth2{acct.Username, password})
+		}
 		return c.Login(acct.Username, password).Wait()
 	}); err != nil {
 		c.Close()
@@ -237,6 +252,9 @@ func (s *Service) syncAccountLocked(accountID int64, mailboxPath string) (*SyncR
 	acct, err := s.Store.GetAccount(accountID)
 	if err != nil {
 		return nil, err
+	}
+	if acct.IMAPSecurity == Cloudflare {
+		return s.syncWorker(acct)
 	}
 	c, err := s.connect(acct)
 	if err != nil {
@@ -497,6 +515,9 @@ func (s *Service) FetchOlder(mailboxID int64, limit int) (*FetchOlderResult, err
 	acct, err := s.Store.GetAccount(mb.AccountID)
 	if err != nil {
 		return nil, err
+	}
+	if acct.IMAPSecurity == Cloudflare {
+		return &FetchOlderResult{Mailbox: mb.Path, Total: mb.Total, Unread: mb.Unread}, nil
 	}
 	c, err := s.connect(acct)
 	if err != nil {
@@ -788,6 +809,21 @@ func (s *Service) fetchRaw(msg *store.Message) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if acct.IMAPSecurity == Cloudflare {
+		w, e := s.workerFor(acct)
+		if e != nil {
+			return nil, e
+		}
+		defer w.client.CloseIdleConnections()
+		var row workerMail
+		if e = w.get(fmt.Sprintf("mail/%d", msg.UID), &row); e != nil {
+			return nil, e
+		}
+		if row.ID != msg.UID || !strings.EqualFold(row.Address, acct.Email) {
+			return nil, errors.New("Cloudflare message unavailable")
+		}
+		return []byte(row.Raw), nil
+	}
 	c, err := s.connect(acct)
 	if err != nil {
 		return nil, err
@@ -913,6 +949,9 @@ func (s *Service) applyRemoteFlags(msg *store.Message, seen, flagged *bool) erro
 	acct, err := s.Store.GetAccount(msg.AccountID)
 	if err != nil {
 		return err
+	}
+	if acct.IMAPSecurity == Cloudflare {
+		return nil
 	}
 	c, err := s.connect(acct)
 	if err != nil {

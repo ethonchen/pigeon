@@ -13,6 +13,7 @@ async function boot() {
   try {
     await loadSettings();
     await enterApp();
+    await finishGoogleLogin();
   } catch (err) {
     if (err.status === 401) showAuth('');
     else toast(err.message || t('list.failed'), 'error');

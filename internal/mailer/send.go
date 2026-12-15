@@ -51,6 +51,9 @@ func (s *Service) Send(ctx context.Context, accountID int64, req SendRequest) (*
 	if err != nil {
 		return nil, err
 	}
+	if acct.IMAPSecurity == Cloudflare || acct.IMAPSecurity == Google {
+		return nil, errors.New("this account is receive-only")
+	}
 	if len(req.To)+len(req.Cc)+len(req.Bcc) == 0 {
 		return nil, fmt.Errorf("%w: at least one recipient is required", ErrInvalidSendRequest)
 	}

@@ -1698,3 +1698,12 @@ func (s *Store) UpdateSettingsAndSecret(kv map[string]string, secretKey string, 
 	}
 	return tx.Commit()
 }
+
+// RefreshLocalCounts counts retained messages, including expired remote mail.
+func (s *Store) RefreshLocalCounts(id int64) (total, unread int, err error) {
+	err = s.db.QueryRow("SELECT count(*),count(*) FILTER (WHERE seen=0) FROM messages WHERE mailbox_id=?", id).Scan(&total, &unread)
+	if err == nil {
+		err = s.UpdateMailboxCounts(id, total, unread)
+	}
+	return
+}
