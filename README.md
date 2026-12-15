@@ -8,7 +8,7 @@ English | [简体中文](README.zh.md)
 
 - **Mail aggregation** — group messages by sender, thread conversations, and merge every account into one unified inbox.
 - **AI agents welcome** — 10 MCP mail tools plus a curl-friendly REST API; agents can list, search, read and send your mail.
-- **Modern and keyboard-first** — a clean contemporary UI with dark mode and English/Chinese. Press `w` to compose, `/` to search, arrow keys to navigate.
+- **Modern and keyboard-first** — a clean contemporary UI with dark mode and English/Chinese. Press `w` to compose, `/` to search, `v` for a wide preview, arrow keys to navigate.
 - **Every provider** — Gmail, Outlook, Yahoo, iCloud, QQ, 163, 126, Foxmail and thousands more, plus any custom domain. Settings are detected automatically from the Thunderbird ISPDB, MX records and hostname probing.
 - **One-click everything** — `pigeon serve` starts the whole stack; `pigeon backup` packs the database and key into a single archive.
 - **Local, cross-platform, remote-ready** — all mail lives in local SQLite; one static binary runs on Linux, macOS and Windows. Serve it on a home server and use it from any browser, API client or MCP agent.

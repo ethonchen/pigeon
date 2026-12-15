@@ -92,7 +92,8 @@ See [Backup & Restore](../backup/) for the commands, including a
 - **Bilingual and themed.** English and Chinese UI, light and dark themes and
   a mobile-friendly layout.
 - **Keyboard control.** Most actions work without the mouse: `w` opens a
-  compose window and `/` focuses the search box. ↑/↓ move through the
+  compose window, `/` focuses the search box and `v` opens the current
+  message in a wide preview. ↑/↓ move through the
   message list (or sender groups when grouping is on) with the reader
   following; in grouped view → enters the open group's message list,
   expanding the first message when none is open, and ←
